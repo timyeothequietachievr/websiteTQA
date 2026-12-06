@@ -3,16 +3,17 @@
  *
  * Modes:
  * - "live"   → weeks before the session: date + title → /masterclass landing
- * - "replay" → after the session: send people to the current replay gate (EO signup)
+ * - "replay" → after the session: send people to /masterclass (Watch the replay CTAs)
  *
- * When Tim asks to "post up the replay" → set mode to "replay", point replayPath at the
- * month’s gate (e.g. /masterclassreplay), and refresh the post-signup YouTube URL on that page.
- * When promoting the next live session → set mode to "live", update toaster lines.
+ * When Tim asks to "post up the replay" → set mode to "replay".
+ * When promoting the next live session → set mode to "live", update toaster lines / sessions.
+ *
+ * `/masterclassreplay` stays a separate EO gate for people who can't attend during lead-up.
  */
 export type MasterclassPromoMode = "live" | "replay";
 
 export type MasterclassSession = {
-  /** Short label shown as the clickable time link in the toaster (Sep/Oct dual-session layout). */
+  /** Short label shown as the clickable time link in the toaster (live dual-session layout). */
   label: string;
   /** Prefer /masterclass so the landing page owns RSVP; short links stay for ads. */
   href: string;
@@ -20,36 +21,27 @@ export type MasterclassSession = {
 
 export const MASTERCLASS_PROMO = {
   /** Flip this when switching between live RSVP and replay signup. */
-  mode: "live" as MasterclassPromoMode,
+  mode: "replay" as MasterclassPromoMode,
 
   /** Primary live destination — the /masterclass landing page. */
   liveUrl: "/masterclass",
 
-  /** Replay landing — `watch=1` auto-opens the Email Octopus popup on arrival. */
-  replayPath: "/masterclass?watch=1",
+  /** After the session: toaster → /masterclass (page CTAs open EO → YouTube). */
+  replayPath: "/masterclass",
 
   /**
-   * Sitewide toaster copy — Aug 2-line layout:
-   * line 1 = lead + dates, line 2 = title.
+   * Sitewide toaster copy — long replay layout:
+   * line 1 = lead, line 2 = title.
    */
-  toasterLine1: "Free Live Masterclass (3 Dec AU | 2 Dec US):",
+  toasterLine1: "Watch Masterclass Replay:",
   toasterLine2:
-    "How I went from Overlooked to $300k Principal, Staff & Leadership Roles",
+    "How I went from Overlooked to $300k Principal & Leadership Roles in Tech",
 
   /**
-   * Dual-session labels kept for reference / short links.
-   * Not rendered in the current Aug-style toaster.
+   * Live RSVP options — one link per time slot.
+   * Unused while mode is "replay" (Session 1 / Session 2 hidden).
    */
-  sessions: [
-    {
-      label: "Session 1: 2 Dec 2:55pm PT / 5:55pm ET · 3 Dec 9:55am AEST",
-      href: "/masterclass",
-    },
-    {
-      label: "Session 2: 3 Dec 7:55am GMT / 6:55pm AEST",
-      href: "/masterclass",
-    },
-  ] satisfies MasterclassSession[],
+  sessions: [] as MasterclassSession[],
 } as const;
 
 export function getMasterclassPromoHref(): string {
