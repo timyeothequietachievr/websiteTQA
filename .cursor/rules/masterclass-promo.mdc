@@ -1,24 +1,71 @@
 ---
-description: Monthly live vs replay masterclass toaster and /masterclass short link
+description: Live vs post-masterclass toaster, /masterclass CTAs, and /masterclassreplay EO gate
 alwaysApply: true
 ---
 
-# Masterclass promo (live ↔ replay)
+# Masterclass promo (live ↔ post-masterclass)
 
-Single source of truth: `src/lib/masterclass-promo.ts` (`MASTERCLASS_PROMO`).
+Single source of truth for the **sitewide toaster**: `src/lib/masterclass-promo.ts` (`MASTERCLASS_PROMO`).
 
-Per-session Luma short links live in `src/lib/site-redirects.ts` (`/masterclass01`, `/masterclass02`, …).
+Per-session Luma short links: `src/lib/site-redirects.ts` (`/masterclass01`, `/masterclass02`, …).
+
+EO gate helpers: `src/lib/masterclass-replay-eo.ts`  
+EO auto-open lives on: `src/app/masterclassreplay/page.tsx` (plain `<script>` tags in HTML — do not rely on React hydration alone).
+
+---
+
+## Named mode: **post-masterclass**
+
+When Tim says **“post-masterclass”**, **“post up the replay”**, or **“revert after masterclass”**, apply this exact setup. Do not invent a different flow (especially: do not open the EO modal on `/masterclass` itself).
+
+### 1. Sitewide toaster (home + every page **except** `/masterclass`)
+
+- Component: `MasterclassPromoBanner` via `Navigation` (default when no `promoBanner` override).
+- Copy (two lines + arrow):
+  - Line 1: `Watch Masterclass Replay:`
+  - Line 2: `How I went from Overlooked to $300k Principal & Leadership Roles in Tech`
+- Click → **`/masterclass`** (marketing / replay landing). Never `/masterclassreplay`.
+- In code: `MASTERCLASS_PROMO.mode = "replay"`, `getMasterclassPromoHref()` → `liveUrl` (`/masterclass`).
+
+### 2. Toaster **on** `/masterclass` only
+
+- Component: `MasterclassTopBar` passed as `Navigation` `promoBanner` (replaces sitewide banner).
+- Copy: **`Watch the Masterclass replay`** (+ arrow).
+- Click → **`/masterclassreplay`**.
+- Content: `MASTERCLASS_LANDING.topBar` in `src/lib/masterclass-landing-content.ts`.
+
+### 3. All CTAs on `/masterclass`
+
+- Every “Watch the replay” button/link → **`/masterclassreplay`**.
+- No Email Octopus popup on `/masterclass`. Plain links only.
+
+### 4. `/masterclassreplay` (EO email gate)
+
+- Dedicated page auto-opens the Email Octopus modal on load.
+- Implementation: plain `<script src="https://eomail5.com/form/{id}.js" data-form="{id}">` plus a small inline auto-open script in `src/app/masterclassreplay/page.tsx` (must be in the HTML, not only a React `useEffect`).
+- After signup → YouTube (`MASTERCLASS_REPLAY_YOUTUBE_URL` in `masterclass-replay-eo.ts`).
+- Client page keeps a fallback “Open email form” button.
+
+### 5. Hide live register UI
+
+- Session 1 / Session 2 / register cards stay hidden while in post-masterclass / replay framing.
+
+---
 
 ## Cadence
 
-- **Before the live session (weeks leading up):** `mode: "live"`. Update `sessions[]` (labels + `/masterclass0N` hrefs), `toasterLine1` / `toasterLine2`, and `liveUrl` (usually the first session). Point each `/masterclass0N` redirect at the current Luma event.
-- **After the session, when Tim asks to "post up the replay":** set `mode: "replay"`. Toaster + `/masterclass` go to `replayPath` (EO signup that emails / redirects to the replay). Keep monthly replay gates like `/masterclassreplayaug26` as needed.
+- **Before the live session:** `mode: "live"`. Update `sessions[]`, toaster lines, `liveUrl`, and `/masterclass0N` → Luma redirects. `/masterclass` shows RSVP / session CTAs as designed for that month.
+- **After the session → post-masterclass:** follow the **post-masterclass** section above. Refresh YouTube URL on the EO form / `MASTERCLASS_REPLAY_YOUTUBE_URL` when the replay link changes. Keep older month gates (`/masterclassreplayjul26`, etc.) redirecting to `/masterclassreplay`.
+
+---
 
 ## Do not
 
+- Do not open the EO modal from `/masterclass` page CTAs (that path is fragile; the gate page is the source of truth).
+- Do not point the **sitewide** toaster at `/masterclassreplay` in post-masterclass mode — sitewide goes to `/masterclass`; only the on-page masterclass toaster + CTAs go to the gate.
 - Do not hardcode Luma destinations in the toaster — use short links from `sessions[]` / redirects.
-- Do not ship unrelated wheel-of-names / other WIP when updating masterclass promo.
+- Do not ship unrelated Jobbie / WIP when updating masterclass promo.
 
 ## Deploy
 
-After changing `MASTERCLASS_PROMO` or redirects, commit those files and push to `main` only when Tim asks to push to prod. Restart local Next if redirect changes do not apply (config is loaded at boot).
+After changing promo / masterclass / replay-gate files, commit **only those files** and push to `main` when Tim asks to push to prod. Restart local Next if redirect config changes do not apply.

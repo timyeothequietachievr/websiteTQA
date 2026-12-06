@@ -22,7 +22,7 @@ export type MasterclassReplayPageProps = {
 
 /**
  * Dedicated landing for the masterclass replay Email Octopus popup.
- * Loads EO only on this page and opens the modal once the script is ready.
+ * Opens the EO modal on mount; button is a fallback if auto-open fails.
  */
 export function MasterclassReplayPage({
   successRedirectUrl = MASTERCLASS_REPLAY_YOUTUBE_URL,
@@ -34,14 +34,34 @@ export function MasterclassReplayPage({
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    let alive = true;
+
+    // Backup if the route-level auto-open script misses (e.g. slow EO load).
+    void (async () => {
       const opened = await openMasterclassReplayEoForm(eoFormId);
-      if (cancelled) return;
+      if (!alive) return;
       setStatus(opened ? "ready" : "error");
     })();
+
+    // If the inline route script already opened it, flip status once visible.
+    const poll = window.setInterval(() => {
+      const form = document.querySelector(
+        `[data-form="${eoFormId}"]:not(script)`,
+      ) as HTMLElement | null;
+      if (
+        form &&
+        form.classList.contains("active") &&
+        getComputedStyle(form).display !== "none"
+      ) {
+        if (alive) setStatus("ready");
+        window.clearInterval(poll);
+      }
+    }, 200);
+    window.setTimeout(() => window.clearInterval(poll), 8000);
+
     return () => {
-      cancelled = true;
+      alive = false;
+      window.clearInterval(poll);
     };
   }, [eoFormId]);
 
@@ -72,7 +92,11 @@ export function MasterclassReplayPage({
                   type="button"
                   data-eo-form-toggle-id={eoFormId}
                   onClick={() => {
-                    void openMasterclassReplayEoForm(eoFormId);
+                    void (async () => {
+                      setStatus("loading");
+                      const opened = await openMasterclassReplayEoForm(eoFormId);
+                      setStatus(opened ? "ready" : "error");
+                    })();
                   }}
                   className="inline-flex h-12 items-center justify-center rounded px-6 font-sans text-[15px] font-bold"
                   style={{ background: "var(--tqa-ember)", color: "var(--tqa-paper)" }}

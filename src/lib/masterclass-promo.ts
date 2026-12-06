@@ -3,12 +3,13 @@
  *
  * Modes:
  * - "live"   → weeks before the session: date + title → /masterclass landing
- * - "replay" → after the session: send people to /masterclass (Watch the replay CTAs)
+ * - "replay" → after the session: sitewide toaster → /masterclass (marketing page)
+ *
+ * `/masterclass` uses its own short top bar (“Watch the Masterclass replay”) → /masterclassreplay.
+ * Page CTAs on /masterclass also go to /masterclassreplay (EO email gate → YouTube).
  *
  * When Tim asks to "post up the replay" → set mode to "replay".
  * When promoting the next live session → set mode to "live", update toaster lines / sessions.
- *
- * `/masterclassreplay` stays a separate EO gate for people who can't attend during lead-up.
  */
 export type MasterclassPromoMode = "live" | "replay";
 
@@ -23,15 +24,22 @@ export const MASTERCLASS_PROMO = {
   /** Flip this when switching between live RSVP and replay signup. */
   mode: "replay" as MasterclassPromoMode,
 
-  /** Primary live destination — the /masterclass landing page. */
+  /** Primary landing — live RSVP and sitewide replay toaster both send here. */
   liveUrl: "/masterclass",
 
-  /** After the session: toaster → /masterclass (page CTAs open EO → YouTube). */
-  replayPath: "/masterclass",
+  /**
+   * Dedicated EO email gate (popup → YouTube).
+   * Used by /masterclass page toaster + CTAs — not the sitewide toaster.
+   */
+  replayPath: "/masterclassreplay",
 
-  /** Sitewide toaster — short replay line (arrow rendered by the banner). */
-  toasterLine1: "Watch the Masterclass replay",
-  toasterLine2: "",
+  /**
+   * Sitewide toaster copy — line 1 (lead) then line 2 (title).
+   * /masterclass replaces this with its own short top bar.
+   */
+  toasterLine1: "Watch Masterclass Replay:",
+  toasterLine2:
+    "How I went from Overlooked to $300k Principal & Leadership Roles in Tech",
 
   /**
    * Live RSVP options — one link per time slot.
@@ -40,10 +48,9 @@ export const MASTERCLASS_PROMO = {
   sessions: [] as MasterclassSession[],
 } as const;
 
+/** Sitewide toaster destination: live or marketing landing — never the EO gate. */
 export function getMasterclassPromoHref(): string {
-  return MASTERCLASS_PROMO.mode === "live"
-    ? MASTERCLASS_PROMO.liveUrl
-    : MASTERCLASS_PROMO.replayPath;
+  return MASTERCLASS_PROMO.liveUrl;
 }
 
 export function getMasterclassRedirectDestination(): string {

@@ -13,8 +13,8 @@ function linkProps(href: string) {
 }
 
 /**
- * Sitewide top toaster — destination follows MASTERCLASS_PROMO.mode
- * (live → /masterclass with Aug 2-line date+title layout, replay → replay gate).
+ * Sitewide top toaster (every page except /masterclass, which passes its own promoBanner).
+ * Always links to /masterclass. Replay-mode copy is the long “Overlooked to $300k…” title.
  */
 export function MasterclassPromoBanner() {
   const href = getMasterclassPromoHref();

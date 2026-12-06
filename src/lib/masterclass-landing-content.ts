@@ -58,13 +58,13 @@ export const MASTERCLASS_LANDING = {
   },
 
   topBar: {
-    label: "Watch the Masterclass replay →",
-    href: "#watch-replay",
+    label: "Watch the Masterclass replay",
+    href: "/masterclassreplay",
   },
 
   stickyCta: {
     label: "Watch the replay",
-    href: "#watch-replay",
+    href: "/masterclassreplay",
   },
 
   hero: {

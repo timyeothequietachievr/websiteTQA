@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BookLogoCloudC148 } from "@/components/book/book-logo-cloud-c148";
 import { Navigation } from "@/components/revamp/navigation";
 import { FooterRev } from "@/components/revamp/sections-3";
@@ -11,16 +11,12 @@ import {
   MASTERCLASS_LANDING,
   activeHeroOption,
 } from "@/lib/masterclass-landing-content";
-import {
-  MASTERCLASS_REPLAY_EO_FORM_ID,
-  MASTERCLASS_REPLAY_YOUTUBE_URL,
-  bindMasterclassReplayEoSuccessRedirect,
-  ensureMasterclassReplayEoReady,
-  openMasterclassReplayEoForm,
-} from "@/lib/masterclass-replay-eo";
 
 const C = MASTERCLASS_LANDING;
 const HERO = MASTERCLASS_HERO_OPTIONS[activeHeroOption];
+
+/** Replay email gate — EO popup lives on this dedicated page. */
+const REPLAY_GATE_HREF = "/masterclassreplay";
 
 /** Highlight [TIM TO CONFIRM: …] placeholders — never replace with guesses. */
 function RichCopy({ text }: { text: string }) {
@@ -54,10 +50,6 @@ function SectionTitle({ children, onDark = false }: { children: ReactNode; onDar
   );
 }
 
-function openReplayForm() {
-  void openMasterclassReplayEoForm();
-}
-
 function WatchReplayCta({
   label,
   variant = "primary",
@@ -66,13 +58,7 @@ function WatchReplayCta({
   variant?: "primary" | "cream" | "ink";
 }) {
   return (
-    <Button
-      variant={variant}
-      size="lg"
-      className="min-h-11"
-      onClick={openReplayForm}
-      data-eo-form-toggle-id={MASTERCLASS_REPLAY_EO_FORM_ID}
-    >
+    <Button href={REPLAY_GATE_HREF} variant={variant} size="lg" className="min-h-11">
       {label}
     </Button>
   );
@@ -91,15 +77,16 @@ function MasterclassTopBar() {
       }}
     >
       <div className="mx-auto flex max-w-[1200px] items-center justify-center px-5 py-2.5 sm:px-8 lg:px-12">
-        <button
-          type="button"
-          data-eo-form-toggle-id={MASTERCLASS_REPLAY_EO_FORM_ID}
-          onClick={openReplayForm}
-          className="min-h-11 min-w-0 cursor-pointer border-0 bg-transparent text-center font-sans text-[13px] font-semibold leading-snug sm:text-[14px]"
+        <a
+          href={C.topBar.href}
+          className="min-h-11 min-w-0 text-center font-sans text-[13px] font-semibold leading-snug no-underline sm:text-[14px]"
           style={{ color: "inherit", display: "inline-flex", alignItems: "center" }}
         >
-          {C.topBar.label}
-        </button>
+          {C.topBar.label}{" "}
+          <span aria-hidden className="text-sunrise">
+            →
+          </span>
+        </a>
       </div>
     </div>
   );
@@ -187,39 +174,12 @@ function HeroBanner() {
 }
 
 export function MasterclassLandingPage() {
-  useEffect(() => {
-    void ensureMasterclassReplayEoReady(MASTERCLASS_REPLAY_EO_FORM_ID);
-    const unbindSuccess = bindMasterclassReplayEoSuccessRedirect(
-      MASTERCLASS_REPLAY_YOUTUBE_URL,
-      MASTERCLASS_REPLAY_EO_FORM_ID,
-    );
-
-    // Native capture so EO opens even if a React handler fails to attach.
-    const onDocClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const toggle = target?.closest?.(
-        `[data-eo-form-toggle-id="${MASTERCLASS_REPLAY_EO_FORM_ID}"]`,
-      );
-      if (!toggle) return;
-      event.preventDefault();
-      void openMasterclassReplayEoForm(MASTERCLASS_REPLAY_EO_FORM_ID);
-    };
-    document.addEventListener("click", onDocClick, true);
-
-    return () => {
-      unbindSuccess();
-      document.removeEventListener("click", onDocClick, true);
-    };
-  }, []);
-
   return (
     <div className="min-h-full bg-paper">
       <Navigation
         hideNavLinks
         ctaLabel={C.stickyCta.label}
         ctaHref={C.stickyCta.href}
-        onCtaClick={openReplayForm}
-        ctaEoFormId={MASTERCLASS_REPLAY_EO_FORM_ID}
         promoBanner={<MasterclassTopBar />}
       />
 
