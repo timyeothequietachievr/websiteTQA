@@ -29,13 +29,9 @@ export const MASTERCLASS_PROMO = {
   /** After the session: toaster → /masterclass (page CTAs open EO → YouTube). */
   replayPath: "/masterclass",
 
-  /**
-   * Sitewide toaster copy — long replay layout:
-   * line 1 = lead, line 2 = title.
-   */
-  toasterLine1: "Watch Masterclass Replay:",
-  toasterLine2:
-    "How I went from Overlooked to $300k Principal & Leadership Roles in Tech",
+  /** Sitewide toaster — short replay line (arrow rendered by the banner). */
+  toasterLine1: "Watch the Masterclass replay",
+  toasterLine2: "",
 
   /**
    * Live RSVP options — one link per time slot.

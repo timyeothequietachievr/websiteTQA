@@ -12,6 +12,7 @@ import {
   activeHeroOption,
 } from "@/lib/masterclass-landing-content";
 import {
+  MASTERCLASS_REPLAY_EO_FORM_ID,
   MASTERCLASS_REPLAY_YOUTUBE_URL,
   bindMasterclassReplayEoSuccessRedirect,
   ensureMasterclassReplayEoReady,
@@ -65,7 +66,13 @@ function WatchReplayCta({
   variant?: "primary" | "cream" | "ink";
 }) {
   return (
-    <Button variant={variant} size="lg" className="min-h-11" onClick={openReplayForm}>
+    <Button
+      variant={variant}
+      size="lg"
+      className="min-h-11"
+      onClick={openReplayForm}
+      data-eo-form-toggle-id={MASTERCLASS_REPLAY_EO_FORM_ID}
+    >
       {label}
     </Button>
   );
@@ -86,6 +93,7 @@ function MasterclassTopBar() {
       <div className="mx-auto flex max-w-[1200px] items-center justify-center px-5 py-2.5 sm:px-8 lg:px-12">
         <button
           type="button"
+          data-eo-form-toggle-id={MASTERCLASS_REPLAY_EO_FORM_ID}
           onClick={openReplayForm}
           className="min-h-11 min-w-0 cursor-pointer border-0 bg-transparent text-center font-sans text-[13px] font-semibold leading-snug sm:text-[14px]"
           style={{ color: "inherit", display: "inline-flex", alignItems: "center" }}
@@ -150,9 +158,6 @@ function HeroBanner() {
         </p>
         <div className="mt-6">
           <WatchReplayCta label={C.hero.cta} variant={HERO.ctaVariant} />
-          <p className="mt-3 font-sans text-sm leading-relaxed" style={{ color: HERO.body }}>
-            {C.hero.micro}
-          </p>
         </div>
       </div>
 
@@ -183,8 +188,28 @@ function HeroBanner() {
 
 export function MasterclassLandingPage() {
   useEffect(() => {
-    void ensureMasterclassReplayEoReady();
-    return bindMasterclassReplayEoSuccessRedirect(MASTERCLASS_REPLAY_YOUTUBE_URL);
+    void ensureMasterclassReplayEoReady(MASTERCLASS_REPLAY_EO_FORM_ID);
+    const unbindSuccess = bindMasterclassReplayEoSuccessRedirect(
+      MASTERCLASS_REPLAY_YOUTUBE_URL,
+      MASTERCLASS_REPLAY_EO_FORM_ID,
+    );
+
+    // Native capture so EO opens even if a React handler fails to attach.
+    const onDocClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const toggle = target?.closest?.(
+        `[data-eo-form-toggle-id="${MASTERCLASS_REPLAY_EO_FORM_ID}"]`,
+      );
+      if (!toggle) return;
+      event.preventDefault();
+      void openMasterclassReplayEoForm(MASTERCLASS_REPLAY_EO_FORM_ID);
+    };
+    document.addEventListener("click", onDocClick, true);
+
+    return () => {
+      unbindSuccess();
+      document.removeEventListener("click", onDocClick, true);
+    };
   }, []);
 
   return (
@@ -194,6 +219,7 @@ export function MasterclassLandingPage() {
         ctaLabel={C.stickyCta.label}
         ctaHref={C.stickyCta.href}
         onCtaClick={openReplayForm}
+        ctaEoFormId={MASTERCLASS_REPLAY_EO_FORM_ID}
         promoBanner={<MasterclassTopBar />}
       />
 
@@ -374,9 +400,6 @@ export function MasterclassLandingPage() {
               </p>
               <div className="mt-8 flex flex-col items-center">
                 <WatchReplayCta label={C.closing.cta} />
-                <p className="mt-3 font-sans text-sm leading-relaxed text-warm-700">
-                  {C.closing.micro}
-                </p>
               </div>
             </div>
           </Container>

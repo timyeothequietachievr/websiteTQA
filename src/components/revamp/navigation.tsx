@@ -70,6 +70,7 @@ export function Navigation({
   promoBanner,
   hidePromoBanner = false,
   onCtaClick,
+  ctaEoFormId,
   textLinkLabel,
   textLinkHref,
 }: {
@@ -85,6 +86,8 @@ export function Navigation({
   hidePromoBanner?: boolean;
   /** When set, sticky CTA acts as a button (e.g. open Email Octopus popup). */
   onCtaClick?: () => void;
+  /** Email Octopus form id — sets data-eo-form-toggle-id on the sticky CTA. */
+  ctaEoFormId?: string;
   /** Optional text link shown to the left of the primary CTA (e.g. Log in). */
   textLinkLabel?: string;
   textLinkHref?: string;
@@ -132,6 +135,7 @@ export function Navigation({
                 <button
                   type="button"
                   onClick={onCtaClick}
+                  {...(ctaEoFormId ? { "data-eo-form-toggle-id": ctaEoFormId } : {})}
                   className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 border-0 px-4 font-sans text-[14px] font-semibold"
                   style={{
                     background: "var(--tqa-ember)",

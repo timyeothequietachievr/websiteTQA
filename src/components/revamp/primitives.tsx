@@ -111,6 +111,7 @@ export function Button({
   onClick,
   className = "",
   icon,
+  "data-eo-form-toggle-id": eoFormToggleId,
 }: {
   children: ReactNode;
   variant?: ButtonVariant;
@@ -119,6 +120,7 @@ export function Button({
   onClick?: (e: MouseEvent<HTMLElement>) => void;
   className?: string;
   icon?: ReactNode;
+  "data-eo-form-toggle-id"?: string;
 }) {
   const base =
     "inline-flex items-center justify-center gap-2 font-sans font-semibold transition-colors";
@@ -172,6 +174,10 @@ export function Button({
 
   const classNames = `${base} ${sizes[size]} ${className}`;
 
+  const eoToggleProps = eoFormToggleId
+    ? ({ "data-eo-form-toggle-id": eoFormToggleId } as const)
+    : {};
+
   if (href) {
     return (
       <a
@@ -181,6 +187,7 @@ export function Button({
         style={styles[variant]}
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
+        {...eoToggleProps}
       >
         {children}
         {icon && <span aria-hidden>{icon}</span>}
@@ -196,6 +203,7 @@ export function Button({
       style={styles[variant]}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
+      {...eoToggleProps}
     >
       {children}
       {icon && <span aria-hidden>{icon}</span>}

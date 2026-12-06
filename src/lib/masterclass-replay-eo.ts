@@ -26,8 +26,28 @@ function isVisible(form: HTMLElement) {
   return form.classList.contains("active") && getComputedStyle(form).display !== "none";
 }
 
+function waitForForm(formId: string, attempts = 40, delayMs = 50): Promise<HTMLElement | null> {
+  return new Promise((resolve) => {
+    let left = attempts;
+    const tick = () => {
+      const form = getForm(formId);
+      if (form) {
+        resolve(form);
+        return;
+      }
+      left -= 1;
+      if (left <= 0) {
+        resolve(null);
+        return;
+      }
+      window.setTimeout(tick, delayMs);
+    };
+    tick();
+  });
+}
+
 /**
- * Load EO script and wait until it has fully executed.
+ * Load EO script and wait until the modal node exists.
  * Form node appears mid-script; opening too early gets overwritten by EO’s hide.
  */
 export function ensureMasterclassReplayEoReady(
@@ -44,18 +64,19 @@ export function ensureMasterclassReplayEoReady(
       return;
     }
 
-    const finish = (scriptEl: HTMLScriptElement) => {
-      scriptEl.setAttribute(EO_SCRIPT_LOADED_ATTR, "1");
-      window.setTimeout(() => resolve(getForm(formId)), 80);
+    const finish = async (scriptEl: HTMLScriptElement) => {
+      const form = await waitForForm(formId);
+      if (form) scriptEl.setAttribute(EO_SCRIPT_LOADED_ATTR, "1");
+      resolve(form);
     };
 
     if (existingScript) {
       if (existingScript.getAttribute(EO_SCRIPT_LOADED_ATTR) === "1") {
-        resolve(getForm(formId));
+        void waitForForm(formId).then(resolve);
         return;
       }
-      existingScript.addEventListener("load", () => finish(existingScript), { once: true });
-      window.setTimeout(() => finish(existingScript), 400);
+      existingScript.addEventListener("load", () => void finish(existingScript), { once: true });
+      window.setTimeout(() => void finish(existingScript), 800);
       return;
     }
 
@@ -63,7 +84,7 @@ export function ensureMasterclassReplayEoReady(
     script.async = true;
     script.src = src;
     script.setAttribute("data-form", formId);
-    script.addEventListener("load", () => finish(script), { once: true });
+    script.addEventListener("load", () => void finish(script), { once: true });
     script.addEventListener("error", () => resolve(null), { once: true });
     document.body.appendChild(script);
   });
@@ -74,7 +95,7 @@ export async function openMasterclassReplayEoForm(
 ): Promise<boolean> {
   const form = await ensureMasterclassReplayEoReady(formId);
   if (!form) return false;
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     showForm(form);
     await new Promise((r) => window.setTimeout(r, 40));
     if (isVisible(form)) return true;

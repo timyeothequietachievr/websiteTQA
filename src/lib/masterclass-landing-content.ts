@@ -58,7 +58,7 @@ export const MASTERCLASS_LANDING = {
   },
 
   topBar: {
-    label: "Watch the masterclass replay · Watch the replay →",
+    label: "Watch the Masterclass replay →",
     href: "#watch-replay",
   },
 
